@@ -1,0 +1,8 @@
+services:
+  negativ:
+    build: .
+    image: negativ
+    container_name: negativ
+    ports:
+      - "8080:80"
+    restart: unless-stopped
