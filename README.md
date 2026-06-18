@@ -11,25 +11,30 @@ Everything runs **client-side** — your images never leave your machine.
 - **Negative → positive conversion** with automatic orange-mask removal.
 - **View modes**: a **Positive / Negative flip switch**, and hold **👁 Before** to see the auto
   conversion without your edits.
-- **Zoom & pan**: scroll-wheel zooms the *image* (not the page); drag to pan; double-click or the
+- **Zoom & pan**: scroll-wheel zooms the *image* (not the page); drag to pan; single-click or the
   badge resets. Thumbnails turn into the **positive** conversion once an image has been opened.
 - **Fullscreen gallery** (⛶ Gallery): a large grid with filenames to find a shot fast; tick several,
   then **Apply film…** to pick a film stock from a list *or* set the orange film base from the first
   selected negative with the picker (each frame is then auto-levelled from that shared base).
-- **Metadata**: per-image **date & location** (place + GPS) written into the exported **JPEG's EXIF**.
+- **Metadata**: per-image **date** (defaults to today) **& location** — place name plus GPS picked on
+  an interactive **map** — written into the exported **JPEG's EXIF**.
 - **Copy settings** between images: copy a look, then 📌 paste onto any thumbnail, to all others, or a
   selection — and clear the copied look when done.
 - **Rotate 90°** (for portrait shots) plus straighten and crop.
 - **Leave-page guard**: the browser warns before you navigate away so you don't lose edits.
 - **Film presets**: Kodak Portra 400/160, Gold 200, ColorPlus 200, UltraMax 400, Ektar 100;
-  Fuji C200, Superia 400, Pro 400H, Velvia 50; CineStill 800T; Black & White.
+  Fuji C200, Superia 400, Pro 400H, Velvia 50; CineStill 800T; Black & White; plus
+  **Cool flash fix** / **Warm light fix** colour-cast corrections.
 - **Light**: exposure + contrast. **Colour**: temperature (blue ↔ warm), tint (green ↔ magenta), saturation.
+- **White balance**: a neutral-pick **pipette** (click a grey/white point), plus manual per-channel
+  **R / G / B** gain.
 - **Crop & straighten**: interactive crop rectangle with handles, a straighten rotation slider, and
   aspect-ratio presets (Free, 1:1, 3:2, 2:3, 4:3, 3:4, 16:9). Non-destructive; applied to preview and export.
 - **Undo / Redo** per image (buttons + ⌘Z / ⌘⇧Z), with the last action labelled.
 - **Auto / Recommended** button: estimates the film base and per-channel auto-levels.
 - **Pick film base** eyedropper: switches to the negative view so you can click the orange border directly.
 - **Export** the active image to JPEG/PNG, or **Export all** as a batch — all at full resolution.
+  JPEG export prompts for a **quality** level via a popup.
 
 ## How the conversion works
 
@@ -102,30 +107,25 @@ Workers/WASM and some APIs require a secure context):
 - **GitHub Pages** — push `dist/` to a `gh-pages` branch. If it's served from a sub-path
   like `user.github.io/negativ/`, build with a matching base: `vite build --base=/negativ/`.
 
-### Can I just put it on Google Drive?
-
-**No.** Google Drive removed website hosting back in 2016, so it can't serve an app —
-it'll only ever offer the files as downloads. Also, opening the files locally via
-`file://` won't work either: the app loads ES modules, a Web Worker, and a `.wasm` file,
-which browsers block from the `file://` origin. You need a real (even if free) static
-host like the ones above, or the Docker/nginx setup. The good news is the build is just
-static files, so any of those takes about a minute.
-
 ## Roadmap (planned next)
 
 - **Local / masked adjustments**: brush or gradient masks so colour/light changes apply to a selected area only.
-- **16-bit TIFF export** and copy-settings-across-images.
-- **Aspect-ratio presets** for the crop tool.
 
 ## Project layout
 
 ```
 src/
   lib/
-    raw.ts        RAW → linear RGBA decode (libraw-wasm)
-    analyze.ts    film-base + white-point estimation, region sampling
-    engine.ts     WebGL2 shader pipeline + export
-    presets.ts    film look presets
-    types.ts      shared types
-  App.svelte      UI (upload, sliders, presets, eyedropper, export)
+    raw.ts            RAW → linear RGBA decode + embedded thumbnail (libraw-wasm)
+    analyze.ts        film-base / black-white auto-levels, auto-exposure, neutral-gain, region sampling
+    engine.ts         WebGL2 shader pipeline
+    compose.ts        rotate / straighten / crop compositing for preview & export
+    exif.ts           write date + GPS into exported JPEGs (piexifjs)
+    presets.ts        film look presets
+    types.ts          shared types
+    CropEditor.svelte interactive crop overlay
+    MapPicker.svelte  Leaflet map for picking GPS location
+  App.svelte          UI (upload, gallery, sliders, presets, pickers, crop, export)
 ```
+
+Runtime deps: `libraw-wasm` (RAW decode), `leaflet` (map picker), `piexifjs` (JPEG EXIF).
