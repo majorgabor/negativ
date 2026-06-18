@@ -41,6 +41,9 @@
   let batchBaseIds = $state<string[]>([]);
   let mapOpen = $state(false);
   let batchBusy = $state(false);
+  let jpegModal = $state(false);
+  let jpegQuality = $state(0.92);
+  let pendingExportAll = $state(false);
 
   const doc = $derived(activeIndex >= 0 ? docs[activeIndex] : undefined);
 
@@ -754,9 +757,9 @@
   }
 
   /** Encode + download one rendered canvas, embedding EXIF for JPEG. */
-  async function saveCanvas(out: HTMLCanvasElement, d: ImageDoc, type: 'image/jpeg' | 'image/png') {
+  async function saveCanvas(out: HTMLCanvasElement, d: ImageDoc, type: 'image/jpeg' | 'image/png', quality: number) {
     if (type === 'image/jpeg') {
-      const dataUrl = insertExif(out.toDataURL('image/jpeg', 0.95), d.meta);
+      const dataUrl = insertExif(out.toDataURL('image/jpeg', quality), d.meta);
       triggerDownload(dataUrl, outName(d, 'jpg'));
     } else {
       const blob = await canvasToBlob(out, 'image/png');
@@ -766,14 +769,31 @@
     }
   }
 
-  async function exportActive(type: 'image/jpeg' | 'image/png') {
+  /** JPEG export asks for quality first via a popup; PNG goes straight through. */
+  function requestExport(type: 'image/jpeg' | 'image/png', all: boolean) {
+    if (type === 'image/png') {
+      if (all) exportAll('image/png', 1);
+      else exportActive('image/png', 1);
+      return;
+    }
+    pendingExportAll = all;
+    jpegModal = true;
+  }
+
+  function confirmJpegExport() {
+    jpegModal = false;
+    if (pendingExportAll) exportAll('image/jpeg', jpegQuality);
+    else exportActive('image/jpeg', jpegQuality);
+  }
+
+  async function exportActive(type: 'image/jpeg' | 'image/png', quality: number) {
     if (!doc) return;
     busy = true;
     status = 'Exporting…';
     try {
       const out = await renderFull(doc);
       if (out) {
-        await saveCanvas(out, doc, type);
+        await saveCanvas(out, doc, type, quality);
         status = 'Exported ' + outName(doc, type === 'image/png' ? 'png' : 'jpg');
       }
     } catch (e) {
@@ -786,7 +806,7 @@
     }
   }
 
-  async function exportAll(type: 'image/jpeg' | 'image/png') {
+  async function exportAll(type: 'image/jpeg' | 'image/png', quality: number) {
     busy = true;
     batchBusy = true;
     for (let i = 0; i < docs.length; i++) {
@@ -794,7 +814,7 @@
       try {
         const out = await renderFull(docs[i]);
         if (out) {
-          await saveCanvas(out, docs[i], type);
+          await saveCanvas(out, docs[i], type, quality);
           await new Promise((r) => setTimeout(r, 200));
         }
       } catch (e) {
@@ -1052,10 +1072,10 @@
 
       <div class="group export">
         <h3>Export</h3>
-        <button onclick={() => exportActive('image/jpeg')} disabled={!doc || busy}>⬇ JPEG</button>
-        <button onclick={() => exportActive('image/png')} disabled={!doc || busy}>⬇ PNG</button>
+        <button onclick={() => requestExport('image/jpeg', false)} disabled={!doc || busy}>⬇ JPEG</button>
+        <button onclick={() => requestExport('image/png', false)} disabled={!doc || busy}>⬇ PNG</button>
         {#if docs.length > 1}
-          <button class="secondary wide" onclick={() => exportAll('image/jpeg')} disabled={busy}>⬇ Export all ({docs.length}) as JPEG</button>
+          <button class="secondary wide" onclick={() => requestExport('image/jpeg', true)} disabled={busy}>⬇ Export all ({docs.length}) as JPEG</button>
         {/if}
       </div>
     </aside>
@@ -1134,6 +1154,28 @@
       bind:place={doc.meta.place}
       onclose={() => (mapOpen = false)}
     />
+  {/if}
+
+  {#if jpegModal}
+    <!-- svelte-ignore a11y_click_events_have_key_events -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="lightbox" role="presentation" onclick={() => (jpegModal = false)}>
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <div class="lightbox-inner small" role="presentation" onclick={(e) => e.stopPropagation()}>
+        <header class="lb-head">
+          <strong>JPEG quality{pendingExportAll ? ` — all ${docs.length}` : ''}</strong>
+          <button class="secondary" onclick={() => (jpegModal = false)}>✕</button>
+        </header>
+        <div class="film-body">
+          <label>Quality <span>{Math.round(jpegQuality * 100)}%</span>
+            <input type="range" min="0.5" max="1" step="0.01" bind:value={jpegQuality} />
+          </label>
+          <p class="hint-text">Higher = better quality, larger file. 92% is a good default.</p>
+          <button onclick={confirmJpegExport}>⬇ Export</button>
+        </div>
+      </div>
+    </div>
   {/if}
 
   {#if batchBusy}
