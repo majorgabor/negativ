@@ -69,20 +69,6 @@ export function copyLook(from: Params, to: Params): Params {
   };
 }
 
-/** Copy only the film "look" (preset + tone/colour curve), leaving each image's
- *  own exposure and white balance intact. */
-export function copyFilm(from: Params, to: Params): Params {
-  return {
-    ...to,
-    contrast: from.contrast,
-    saturation: from.saturation,
-    temp: from.temp,
-    tint: from.tint,
-    gamma: [...from.gamma] as Vec3,
-    preset: from.preset,
-  };
-}
-
 /** Non-destructive crop + straighten. Rect is in fractions (0..1) of the
  *  straightened (rotated) image's bounding box. */
 export interface CropState {

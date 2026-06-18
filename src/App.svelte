@@ -326,16 +326,10 @@
 
   function applyPreset(name: string) {
     const d = doc;
-    if (!d) return;
     const p = findPreset(name);
-    if (!p) return;
+    if (!d || !p) return;
     snapshot('Preset: ' + name);
-    d.params.preset = name;
-    d.params.contrast = p.contrast;
-    d.params.saturation = p.saturation;
-    d.params.temp = p.temp;
-    d.params.tint = p.tint;
-    d.params.gamma = [...p.gamma];
+    d.params = presetParams(d.params, p);
   }
 
   function resetAdjustments() {

@@ -40,7 +40,7 @@ function percentile(sorted: Float32Array, p: number): number {
  * part of a colour-negative scan, so a high per-channel percentile lands on the
  * orange mask without being skewed by hot specular pixels.
  */
-export function estimateFilmBase(img: DecodedImage): Vec3 {
+function estimateFilmBase(img: DecodedImage): Vec3 {
   const [r, g, b] = sampleChannels(img);
   const p = 99.5;
   return [
@@ -58,7 +58,7 @@ export function estimateFilmBase(img: DecodedImage): Vec3 {
  * Mirrors the shader: density = -log2(clamp(neg / base, eps, 1)), 0 at the
  * base (scene black) and growing where the film was exposed (scene highlights).
  */
-export function estimateLevels(img: DecodedImage, base: Vec3): { black: Vec3; white: Vec3 } {
+function estimateLevels(img: DecodedImage, base: Vec3): { black: Vec3; white: Vec3 } {
   const n = img.width * img.height;
   const stride = Math.max(1, Math.floor(n / 120_000));
   const count = Math.ceil(n / stride);
