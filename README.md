@@ -129,3 +129,19 @@ src/
 ```
 
 Runtime deps: `libraw-wasm` (RAW decode), `leaflet` (map picker), `piexifjs` (JPEG EXIF).
+
+## License
+
+Copyright (C) 2026 majorgabor.
+
+Licensed under the **GNU Affero General Public License v3.0 or later** (AGPL-3.0-or-later) —
+see [`LICENSE`](./LICENSE). In short: you're free to use, modify, and share this, but any
+distributed *or network-hosted* modified version must also make its source available under
+the same license.
+
+### Acknowledgements
+
+- [LibRaw](https://www.libraw.org/) via [`libraw-wasm`](https://www.npmjs.com/package/libraw-wasm) — RAW decoding (LGPL-2.1 / CDDL-1.0).
+- [Leaflet](https://leafletjs.com/) — map picker (BSD-2-Clause).
+- [piexifjs](https://github.com/hMatoba/piexifjs) — JPEG EXIF (MIT).
+- Map tiles © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
