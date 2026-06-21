@@ -91,6 +91,28 @@ docker run -d --name negativ -p 8080:80 --restart unless-stopped negativ
 
 To change the port, edit the `ports` mapping in `docker-compose.yml` (e.g. `"9000:80"`).
 
+### Run the prebuilt image from GHCR
+
+Tagged releases (`vX.Y.Z`) publish an image to GitHub Container Registry, so your server
+can pull instead of build. Drop this `compose.yaml` on the server:
+
+```yaml
+services:
+  negativ:
+    image: ghcr.io/majorgabor/negativ:latest
+    container_name: negativ
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+```
+
+```bash
+docker compose pull && docker compose up -d   # update to the latest published image
+```
+
+Pin a specific version (e.g. `:1.0.0`) instead of `:latest` for reproducible deploys.
+If the package is private, run `docker login ghcr.io` first.
+
 Put it behind your existing reverse proxy / TLS (Caddy, Traefik, nginx) for HTTPS.
 The image is tiny (nginx + the static `dist/`), and the included `nginx.conf` already
 sets the correct `application/wasm` MIME type, gzip, SPA fallback, and long-cache headers
